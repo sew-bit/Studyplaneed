@@ -1,0 +1,615 @@
+<!doctype html><html><head><meta charset=utf8><title>Study Plan</title><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+
+<style>
+/* Design plan — Layout: single column, large "today" hero with a progress ring, flat list rows, bottom tab bar.
+   Colour: ink (text), paper (ground), teal (accent), amber (due), rose (hard), moss (done). Type: Space Grotesk display, Inter text. */
+:root{
+  --paper:#f4f7f8; --card:#ffffff; --sunk:#e9eff1; --line:#d7e0e4;
+  --ink:#10222b; --mute:#58707c; --faint:#8aa0aa;
+  --teal:#0b6e8a; --teal-ink:#ffffff; --teal-soft:#d9eef4;
+  --amber:#a15c00; --amber-soft:#fbecd0; --rose:#b4233f; --rose-soft:#fbdde3; --moss:#2c7a46; --moss-soft:#d8efe0;
+  --font-d:system-ui,-apple-system,Roboto,sans-serif; --font-t:system-ui,-apple-system,Roboto,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --paper:#0d171c; --card:#14222a; --sunk:#1a2b34; --line:#26394380;
+  --ink:#e8f1f4; --mute:#93aab5; --faint:#62798a;
+  --teal:#5cc6e3; --teal-ink:#06222b; --teal-soft:#15333f;
+  --amber:#f0b45a; --amber-soft:#3a2c12; --rose:#f2899b; --rose-soft:#3d1c25; --moss:#6fd18f; --moss-soft:#17321f; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --paper:#0d171c; --card:#14222a; --sunk:#1a2b34; --line:#26394380;
+  --ink:#e8f1f4; --mute:#93aab5; --faint:#62798a;
+  --teal:#5cc6e3; --teal-ink:#06222b; --teal-soft:#15333f;
+  --amber:#f0b45a; --amber-soft:#3a2c12; --rose:#f2899b; --rose-soft:#3d1c25; --moss:#6fd18f; --moss-soft:#17321f; color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:15px/1.45 var(--font-t);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 96px}
+#app{max-width:640px;margin:0 auto}
+h1{font:700 28px/1.1 var(--font-d);margin:6px 0 2px;letter-spacing:-.02em;text-wrap:balance}
+h2{font:600 12px/1 var(--font-t);letter-spacing:.09em;text-transform:uppercase;color:var(--mute);margin:26px 2px 10px;display:flex;justify-content:space-between;align-items:baseline}
+h2 small{font-weight:500;letter-spacing:0;text-transform:none;font-size:13px}
+.sub{color:var(--mute);font-size:13px}.num{font-variant-numeric:tabular-nums}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-bottom:10px}
+.li{display:flex;align-items:center;gap:12px;padding:13px 16px;border-top:1px solid var(--line);min-width:0}
+.li:first-child{border-top:0}
+.li .main{flex:1;min-width:0}.li .t{font-weight:600;overflow-wrap:anywhere}
+.row{display:flex;align-items:center;gap:10px}.grow{flex:1;min-width:0}
+.btn{appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:12px;padding:11px 16px;font:600 14px var(--font-t);cursor:pointer}
+.btn:focus-visible,.chip:focus-visible,.tog:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible,nav button:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.btn.pri{background:var(--teal);color:var(--teal-ink);border-color:var(--teal)}
+.btn.sm{padding:7px 12px;font-size:13px;border-radius:10px}.btn.danger{color:var(--rose)}.btn:active{transform:scale(.98)}
+.pill{display:inline-flex;align-items:center;font:600 11px/1 var(--font-t);padding:5px 8px;border-radius:99px;background:var(--sunk);color:var(--mute);white-space:nowrap}
+.pill.t1{background:var(--rose-soft);color:var(--rose)}.pill.t2{background:var(--amber-soft);color:var(--amber)}
+.pill.t3{background:var(--teal-soft);color:var(--teal)}.pill.due{background:var(--amber-soft);color:var(--amber)}.pill.done{background:var(--moss-soft);color:var(--moss)}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none;min-width:0}.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--mute);border-radius:99px;padding:7px 14px;font:600 13px var(--font-t);cursor:pointer}
+.chip.on{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+input,textarea,select{width:100%;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:11px 12px;font:15px var(--font-t)}
+textarea{min-height:96px;resize:vertical;line-height:1.45}
+label.f{display:block;font:600 12px var(--font-t);color:var(--mute);margin:14px 0 6px}
+.bar{height:6px;border-radius:9px;background:var(--sunk);overflow:hidden;display:flex}.bar i{display:block;height:100%}
+.hero{background:var(--teal);color:var(--teal-ink);border-radius:22px;padding:18px;margin:12px 0 4px;display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.hero .big{font:700 34px/1 var(--font-d);letter-spacing:-.02em}.hero .lbl{opacity:.82;font-size:13px}
+.hero .btn{background:var(--teal-ink);color:var(--teal);border-color:var(--teal-ink);width:100%;padding:13px;font-size:15px}
+.ring{width:92px;height:92px;flex:none}.ring circle{fill:none;stroke-width:9}
+.exams{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 0}
+.exam{background:var(--sunk);border-radius:12px;padding:8px 12px;font-size:13px;color:var(--mute)}.exam b{color:var(--ink);font:700 15px var(--font-d)}
+.rate{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.rate button{border-radius:14px;padding:14px 4px;border:1px solid var(--line);background:var(--card);font:700 15px var(--font-t);cursor:pointer;color:var(--ink)}
+.rate button small{display:block;font:500 12px var(--font-t);color:var(--mute);margin-top:3px}
+.rate .hard{background:var(--rose-soft);color:var(--rose);border-color:transparent}.rate .okay{background:var(--amber-soft);color:var(--amber);border-color:transparent}.rate .easy{background:var(--moss-soft);color:var(--moss);border-color:transparent}
+.rate button small{color:inherit;opacity:.8}
+nav{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);z-index:5;
+  padding:6px max(8px,env(safe-area-inset-right,0px)) calc(6px + env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px))}
+nav .in{max-width:640px;margin:0 auto;display:flex}
+nav button{flex:1;background:none;border:0;color:var(--faint);padding:6px 0;font:600 11px var(--font-t);cursor:pointer;border-radius:10px;position:relative}
+nav button svg{display:block;margin:0 auto 3px;width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+nav button.on{color:var(--teal)}nav .badge{position:absolute;top:0;left:calc(50% + 6px);background:var(--rose);color:#fff;font:700 10px/1 var(--font-t);padding:3px 5px;border-radius:99px}
+.scrim{position:fixed;inset:0;background:#000a;z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--paper);width:100%;max-width:640px;max-height:90%;overflow-y:auto;border-radius:22px 22px 0 0;padding:18px 16px calc(20px + env(safe-area-inset-bottom,0px))}
+.sheet h3{font:700 21px/1.15 var(--font-d);margin:0 0 4px;letter-spacing:-.01em}
+.full{position:fixed;inset:0;background:var(--paper);z-index:25;overflow-y:auto;padding:max(14px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.full .wrap{max-width:640px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
+.q{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 20px;margin:18px 0;text-align:center}
+.q .name{font:700 26px/1.15 var(--font-d);letter-spacing:-.02em;margin:10px 0 6px;text-wrap:balance}
+.chk{display:flex;gap:12px;align-items:flex-start;padding:9px 0}
+.chk input{width:22px;height:22px;margin:1px 0 0;flex:none;accent-color:var(--teal);padding:0}
+.chk.done .t{text-decoration:line-through;color:var(--mute)}
+.empty{text-align:center;color:var(--mute);padding:26px 14px}
+.toast{position:fixed;left:50%;bottom:calc(84px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:99px;font-weight:600;font-size:13px;z-index:40;max-width:88vw;text-align:center}
+.heat{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}.heat i{aspect-ratio:1;border-radius:6px;background:var(--sunk);display:block}
+.heat i.l1{background:var(--teal);opacity:.35}.heat i.l2{background:var(--teal);opacity:.65}.heat i.l3{background:var(--teal)}
+.heat i.now{outline:2px solid var(--ink);outline-offset:1px}
+.fc{display:flex;align-items:flex-end;gap:5px;height:96px}.fc div{flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px;height:100%}
+.fc b{width:100%;border-radius:5px 5px 2px 2px;background:var(--teal);min-height:3px}.fc b.z{background:var(--sunk)}.fc span{font-size:10px;color:var(--mute)}
+details>summary{cursor:pointer;color:var(--mute);font-weight:600;padding:6px 2px}
+.sched-day.today{border-color:var(--teal);box-shadow:0 0 0 1px var(--teal)}
+.chk-row{display:flex;align-items:center;gap:8px;min-width:0}.chk-row .chk{flex:1;min-width:0}
+.chk-row .x{appearance:none;border:0;background:none;color:var(--faint);font:400 24px/1 var(--font-t);padding:4px 8px;cursor:pointer}
+.chk .t{overflow-wrap:anywhere}
+.secs{border-top:1px dashed var(--line);background:var(--sunk);padding:4px 16px 12px}
+.addsec{display:flex;gap:8px;margin-top:8px}.addsec input{flex:1;min-width:0}
+.tog{appearance:none;border:0;background:none;color:var(--teal);font:600 12px var(--font-t);padding:10px 12px 2px 0;cursor:pointer}
+.plabel{font:600 11px/1 var(--font-t);letter-spacing:.08em;text-transform:uppercase;color:var(--mute);margin:14px 0 2px}
+.prow{display:flex;align-items:center;gap:10px;padding:9px 0;border-top:1px solid var(--line);cursor:pointer;min-width:0}.prow .main{flex:1;min-width:0}.prow .t{font-weight:600;overflow-wrap:anywhere}
+.toast .undo{margin-left:14px;background:none;border:0;color:inherit;text-decoration:underline;font:700 13px var(--font-t);cursor:pointer;padding:0}
+.dim{opacity:.55}.strike{text-decoration:line-through}
+.mv{appearance:none;flex:none;width:36px;height:36px;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;font:600 14px var(--font-t);cursor:pointer;padding:0}
+@media (prefers-reduced-motion:no-preference){.btn,.rate button{transition:transform .08s}}
+</style>
+<div id="app"></div>
+<nav><div class="in" id="nav"></div></nav>
+<script>
+"use strict";
+const A = window.Android || null;
+const $ = (s, r=document) => r.querySelector(s);
+const cl = s => String(s ?? '').replace(/\|/g,'/').replace(/\s+/g,' ').trim();
+const pad = n => String(n).padStart(2,'0');
+const h = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const DAY_SHIFT = 4*3600e3;                     // the study day rolls over at 04:00, as in the original app
+const fmt = d => d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const dayKey = (ms=Date.now()) => fmt(new Date(ms - DAY_SHIFT));
+const parseKey = k => { const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(k||''); if(!m) return null; const d=new Date(+m[1],+m[2]-1,+m[3]); return isNaN(d)?null:d; };
+const addDays = (k,n) => { const d=parseKey(k)||new Date(); d.setDate(d.getDate()+n); return fmt(d); };
+const diffDays = (a,b) => Math.round((parseKey(b)-parseKey(a))/864e5);
+const prettyDay = k => { const d=parseKey(k); return d? d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'}) : k; };
+const longDay = k => { const d=parseKey(k); return d? d.toLocaleDateString(undefined,{weekday:'long',day:'numeric',month:'long'}) : k; };
+const weekStartOf = k => { const d=parseKey(k); d.setDate(d.getDate()-((d.getDay()+6)%7)); return fmt(d); };
+const today = () => dayKey();
+const rel = n => n<=0?'today':n===1?'tomorrow':n<14?n+' days':Math.round(n/7)+' weeks';
+
+/* ===== revision engine (ported from the decompiled Revision.kt) ===== */
+const OFFSETS=[1,4,9,25,45], REVIEWS_BY_TIER={1:5,2:4,3:3,4:2}, FACTOR={hard:.5,okay:1,easy:1.3}, MINUTES={light:5,medium:10,heavy:15};
+const EXAM_BUFFER=7, EXTRA_AFTER_HARD_FINAL=7;
+function fit(comp,due,exam,load){
+  if(!parseKey(exam)) return due;
+  const latest=addDays(exam,-EXAM_BUFFER);
+  if(comp>=latest) return null;
+  if(due>latest && load && Object.keys(load).length){
+    let best=latest,min=Infinity;
+    for(let d=addDays(comp,1); d<=latest; d=addDays(d,1)){ const l=load[d]||0; if(l<=min){min=l;best=d;} }
+    return best;
+  }
+  const minDue=addDays(comp,1), target=due<latest?due:latest;
+  return target>minDue?target:minDue;
+}
+function onFirstPass(u,day,amount,exam,load){ return {...u,firstPass:day,amount,reviewsDone:0,extraAdded:false,deferrals:0,nextDue:fit(day,addDays(day,OFFSETS[0]),exam,load)}; }
+function onReview(u,tier,day,rating,exam,load){
+  const k=(u.reviewsDone||0)+1, N=REVIEWS_BY_TIER[tier]??3;
+  if(k>=N){
+    if(rating==='hard'&&!u.extraAdded) return {...u,reviewsDone:k,extraAdded:true,nextDue:fit(day,addDays(day,EXTRA_AFTER_HARD_FINAL),exam,load)};
+    return {...u,reviewsDone:k,nextDue:null};
+  }
+  const prev=k===1?0:OFFSETS[k-2], curr=OFFSETS[k-1];
+  const g=Math.max(1,Math.round((curr-prev)*(FACTOR[rating]??1)));
+  return {...u,reviewsDone:k,nextDue:fit(day,addDays(day,g),exam,load)};
+}
+function dailyNewTopicQuota(remaining,todayK,exam,maxPerDay){
+  if(remaining<=0||maxPerDay<=0) return 0;
+  if(!parseKey(todayK)||!parseKey(exam)) return Math.min(remaining,maxPerDay);
+  const left=Math.max(diffDays(todayK,addDays(exam,-EXAM_BUFFER))+1,0);
+  if(left===0) return 0;
+  return Math.min(Math.max(Math.ceil(remaining/left),1),maxPerDay);
+}
+
+/* ===== state ===== */
+const KEY='studyplan_state_v1';
+const DEFAULTS=()=>({v:1,settings:{planStart:today(),spot:'',practical:'',maxNew:5,theme:'system',track:'all',remind:false,remindTime:'08:00'},
+  master:null,plan:null,units:{},logs:[],planDone:{},weekly:{},notes:{},subs:{}});
+let S; try{S=JSON.parse(localStorage.getItem(KEY));}catch(e){S=null;}
+S=Object.assign(DEFAULTS(),S||{}); S.settings=Object.assign(DEFAULTS().settings,S.settings||{}); S.notes=S.notes||{}; S.subs=S.subs||{};
+let saveT=null; const save=()=>{clearTimeout(saveT);saveT=setTimeout(flush,150);};
+function flush(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} pushNative(); }
+function toast(m,undo){ document.querySelectorAll('.toast').forEach(x=>x.remove()); const t=document.createElement('div'); t.className='toast'; t.textContent=m; if(undo){ const b=document.createElement('button'); b.textContent='Undo'; b.className='undo'; b.onclick=()=>{t.remove();undo();}; t.appendChild(b); } document.body.appendChild(t); setTimeout(()=>t.remove(),undo?5000:2300); }
+
+/* ===== derived data ===== */
+let ITEMS=[],ITEM_BY={};
+function buildItems(){
+  ITEMS=[];ITEM_BY={}; if(!S.master) return;
+  S.master.systems.forEach((sys,si)=>Object.entries(sys.tracks||{}).forEach(([track,list])=>(list||[]).forEach((it,ii)=>{
+    const id=`${sys.name}::${track}::${it.name}`; const o={id,system:sys.name,track,name:it.name,note:it.note||'',tier:Math.min(4,Math.max(1,+it.tier||3)),subsections:(S.subs[id]||[]),order:si*10000+ii};
+    ITEMS.push(o);ITEM_BY[o.id]=o;})));
+}
+const uKey=(id,sub)=>id+'|'+(sub||'');
+const unitsOf=it=>(it.subsections.length?it.subsections:['']).map(sub=>({sub,key:uKey(it.id,sub),st:S.units[uKey(it.id,sub)]||null}));
+function examDate(){ const t=today(); return [S.settings.spot,S.settings.practical].filter(d=>parseKey(d)&&d>=t).sort()[0]||null; }
+function loadByDay(){ const m={}; for(const u of Object.values(S.units)) if(u.nextDue) m[u.nextDue]=(m[u.nextDue]||0)+1; return m; }
+const visibleItems=()=>ITEMS.filter(i=>S.settings.track==='all'||i.track===S.settings.track);
+function itemProgress(it,t=today()){ let started=0,completed=0,due=0; const us=unitsOf(it);
+  for(const u of us){const s=u.st; if(!s||!s.firstPass) continue; started++; if(!s.nextDue) completed++; else if(s.nextDue<=t) due++;}
+  return {total:us.length,started,completed,due}; }
+function itemStatus(it){ const p=itemProgress(it); if(!p.started) return 'new'; return p.completed===p.total?'done':'active'; }
+function todayLists(){
+  const t=today(),ex=examDate(),vis=visibleItems(),due=[],partial=[],fresh=[],startedToday=new Set();
+  for(const it of vis){
+    for(const u of unitsOf(it)){ const s=u.st; if(s&&s.nextDue&&s.nextDue<=t) due.push({it,sub:u.sub,key:u.key,st:s}); if(s&&s.firstPass===t) startedToday.add(it.id); }
+    const p=itemProgress(it); if(p.started>0&&p.started<p.total) partial.push(it); if(p.started===0) fresh.push(it);
+  }
+  due.sort((a,b)=>a.st.nextDue.localeCompare(b.st.nextDue)||a.it.tier-b.it.tier);
+  fresh.sort((a,b)=>a.tier-b.tier||a.order-b.order);
+  const startedFresh=[...startedToday].filter(id=>!partial.some(p=>p.id===id)).length;
+  const quota=dailyNewTopicQuota(fresh.length+startedFresh,t,ex,+S.settings.maxNew||5);
+  const left=Math.max(0,quota-startedToday.size);
+  const reviewedToday=S.logs.filter(l=>l.day===t);
+  return {due,newItems:[...partial,...fresh.slice(0,left)],studiedToday:[...startedToday].map(id=>ITEM_BY[id]).filter(it=>it&&!partial.some(p=>p.id===it.id)),left,quota,reviewedToday,ex,freshCount:fresh.length};
+}
+function previewInterval(key,rating){
+  const u=S.units[key]; if(!u) return ''; const it=ITEM_BY[u.item]; if(!it) return '';
+  const nu=onReview(u,it.tier,today(),rating,examDate(),loadByDay());
+  return nu.nextDue? '+'+rel(diffDays(today(),nu.nextDue)).replace(' days','d').replace(' weeks','w') : 'done';
+}
+
+/* ===== shell ===== */
+const TABS=[['today','Today','<path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 9h16"/><path d="m9 15 2 2 4-4"/>'],
+  ['schedule','Plan','<path d="M8 6h12M8 12h12M8 18h12"/><path d="M3.5 6h.01M3.5 12h.01M3.5 18h.01"/>'],
+  ['topics','Topics','<path d="M5 4h14v16H5z"/><path d="M9 9h6M9 13h6M9 17h3"/>'],
+  ['progress','Progress','<path d="M4 20V10M10 20V4M16 20v-8M22 20H2"/>'],
+  ['settings','Settings','<circle cx="12" cy="12" r="3"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/>']];
+let tab='today',topicFilter='all',topicQuery='',openSys=new Set(),showPast=false,session=null,sheetItem=null,openTop=new Set(),planView='sched',planN=7,reorder=false;
+function renderNav(){
+  const due=S.master?todayLists().due.length:0;
+  $('#nav').innerHTML=TABS.map(([id,l,svg])=>`<button data-tab="${id}" class="${tab===id?'on':''}" aria-label="${l}"><svg viewBox="0 0 24 24">${svg}</svg>${l}${id==='today'&&due?`<span class="badge">${due}</span>`:''}</button>`).join('');
+}
+function render(){ const y=window.scrollY; renderNav();
+  $('#app').innerHTML=({today:vToday,schedule:vSchedule,topics:vTopics,progress:vProgress,settings:vSettings})[tab]();
+  window.scrollTo(0,y); }
+function applyTheme(){ const t=S.settings.theme; if(t==='system') document.documentElement.removeAttribute('data-theme'); else document.documentElement.setAttribute('data-theme',t);
+  if(A){ const dark=t==='dark'||(t==='system'&&matchMedia('(prefers-color-scheme: dark)').matches); A.setBars(dark?'#14222a':'#ffffff',dark); } }
+function sheet(html){ closeSheet(); const d=document.createElement('div'); d.className='scrim'; d.id='sheetbg'; d.innerHTML=`<div class="sheet">${html}</div>`;
+  d.addEventListener('click',e=>{if(e.target===d)closeSheet();}); document.body.appendChild(d); }
+function closeSheet(){ const d=$('#sheetbg'); if(d){d.remove();sheetItem=null;return true;} return false; }
+function confirmSheet(title,msg,act,data='',back=''){ sheet(`<h3>${h(title)}</h3><p class="sub">${h(msg)}</p><div class="row" style="margin-top:14px"><button class="btn grow" data-act="cancelBack" data-id="${h(back)}">Cancel</button><button class="btn pri grow" data-act="${act}" data-back="${h(back)}" ${data}>Confirm</button></div>`); }
+window.__back=()=>{ if(closeSheet()) return true; if(session){endSession();return true;} if(tab!=='today'){tab='today';render();return true;} return false; };
+
+/* ===== TODAY ===== */
+function ring(pct,color,track,trackOp=1){ const r=39,c=2*Math.PI*r; return `<svg class="ring" viewBox="0 0 92 92"><circle cx="46" cy="46" r="${r}" stroke="${track}" stroke-opacity="${trackOp}"/><circle cx="46" cy="46" r="${r}" stroke="${color}" stroke-linecap="round" stroke-dasharray="${(c*pct).toFixed(1)} ${c.toFixed(1)}" transform="rotate(-90 46 46)"/></svg>`; }
+function empty(){ return `<h1>Study Plan</h1><div class="sub">${longDay(today())}</div>
+  <div class="card empty" style="margin-top:18px"><b style="color:var(--ink);font:700 18px var(--font-d)">Add your topic list</b><p>Import your master list to start spaced revision, or try the sample first.</p>
+  <div class="row"><button class="btn pri grow" data-act="goImport">Import topics</button><button class="btn grow" data-act="loadSample">Use sample</button></div><div class="row" style="margin-top:10px"><button class="btn grow" data-act="addTopic">Add topics by hand</button></div></div>`; }
+function vToday(){
+  if(!S.master) return empty();
+  const L=todayLists(),t=today(), done=L.reviewedToday.length, total=done+L.due.length, pct=total?done/total:1;
+  const mins=L.due.reduce((a,d)=>a+(MINUTES[d.st.amount]||10),0);
+  const exams=[['Spot exam',S.settings.spot],['Practical',S.settings.practical]].filter(([,d])=>parseKey(d)&&d>=t);
+  return `<div class="sub">${longDay(t)}</div><h1>Today</h1>
+  ${exams.length?`<div class="exams">${exams.map(([n,d])=>`<div class="exam">${n} <b class="num">${diffDays(t,d)}</b> days</div>`).join('')}</div>`:''}
+  <div class="hero">${ring(pct,'var(--teal-ink)','var(--teal-ink)',.25)}
+    <div class="grow"><div class="big num">${L.due.length}</div><div class="lbl">${L.due.length?`review${L.due.length>1?'s':''} due · about ${mins} min`:(done?'All reviews done today':'Nothing due today')}</div>
+    <div class="lbl" style="margin-top:6px">${L.left} of ${L.quota} new topics left</div></div>
+    ${L.due.length?`<button class="btn" data-act="startSession">Start review session</button>`:''}</div>
+  <h2>Reviews due <small>${L.due.length}</small></h2>
+  ${L.due.length?`<div class="list">${L.due.map(d=>`<div class="li" data-act="openItem" data-id="${h(d.it.id)}"><div class="main"><div class="t">${h(d.it.name)}</div><div class="sub">${d.sub?h(d.sub)+' · ':''}${h(d.it.system)} · review ${(d.st.reviewsDone||0)+1} of ${REVIEWS_BY_TIER[d.it.tier]||3}${d.st.nextDue<t?` · <span style="color:var(--amber)">${diffDays(d.st.nextDue,t)}d late</span>`:''}</div></div><span class="pill t${d.it.tier}">T${d.it.tier}</span></div>`).join('')}</div>`
+    :`<div class="card empty">${done?'Reviews finished. Good work.':'No reviews are due.'}</div>`}
+  <h2>New topics <small>${L.left} left today</small></h2>
+  ${(L.newItems.length||L.studiedToday.length)?`<div class="list">${L.newItems.map(it=>{const p=itemProgress(it);return `<div class="li" data-act="openItem" data-id="${h(it.id)}"><div class="main"><div class="t">${h(it.name)}</div><div class="sub">${h(it.system)}</div><button class="tog" data-act="tog" data-id="${h(it.id)}" aria-expanded="${openTop.has(it.id)}">${openTop.has(it.id)?'▾':'▸'} ${it.subsections.length?`Sections ${p.started}/${p.total}`:'Sections'}</button></div><span class="pill t${it.tier}">T${it.tier}</span><button class="btn sm pri" data-act="startItem" data-id="${h(it.id)}">Studied</button></div>${openTop.has(it.id)?`<div class="secs">${checklistHtml(it)}</div>`:''}`;}).join('')}${L.studiedToday.map(it=>`<div class="li dim" data-act="openItem" data-id="${h(it.id)}"><div class="main"><div class="t strike">${h(it.name)}</div><div class="sub">${h(it.system)}</div></div><span class="pill done">Studied</span></div>`).join('')}</div>`
+    :`<div class="card empty">${L.freshCount?'Daily limit reached. Change it in Settings.':'Every topic has been started.'}</div>`}
+  ${done?`<h2>Reviewed today <small>${done}</small></h2><div class="list">${L.reviewedToday.slice().reverse().map(l=>{const it=ITEM_BY[l.itemId];return `<div class="li"><div class="main"><div class="t">${h(it?it.name:String(l.itemId).split('::').pop())}</div>${l.subsection?`<div class="sub">${h(l.subsection)}</div>`:''}</div><span class="pill ${l.rating==='hard'?'t1':l.rating==='okay'?'t2':'done'}">${l.rating}</span></div>`;}).join('')}</div>`:''}`;
+}
+
+/* ===== review session ===== */
+function startSession(){ const L=todayLists(); if(!L.due.length){toast('Nothing due');return;}
+  session={queue:L.due.map(d=>d.key),i:0,counts:{hard:0,okay:0,easy:0},skipped:0}; drawSession(); }
+function drawSession(){
+  let el=$('#session'); if(!el){ el=document.createElement('div'); el.id='session'; el.className='full'; document.body.appendChild(el); }
+  const s=session,n=s.queue.length;
+  if(s.i>=n){ const c=s.counts; el.innerHTML=`<div class="wrap"><div class="row"><b class="grow" style="font:700 14px var(--font-d)">Session complete</b></div><div class="q" style="margin-top:28px"><div class="name">${n-s.skipped} reviewed</div><p class="sub">Hard ${c.hard} · Okay ${c.okay} · Easy ${c.easy}${s.skipped?` · Postponed ${s.skipped}`:''}</p></div><button class="btn pri" data-act="endSession" style="margin-top:auto;padding:14px">Done</button></div>`; return; }
+  const key=s.queue[s.i],u=S.units[key],it=ITEM_BY[u.item];
+  el.innerHTML=`<div class="wrap"><div class="row"><button class="btn sm" data-act="endSession">Close</button><span class="grow"></span><span class="sub num">${s.i+1} of ${n}</span></div>
+   <div class="bar" style="margin-top:12px"><i style="width:${Math.round(s.i/n*100)}%;background:var(--teal)"></i></div>
+   <div class="q"><span class="pill t${it.tier}">Tier ${it.tier}</span><div class="name">${h(it.name)}</div>${u.sub?`<div style="font-weight:600">${h(u.sub)}</div>`:''}
+     <div class="sub" style="margin-top:6px">${h(it.system)} · review ${(u.reviewsDone||0)+1} of ${REVIEWS_BY_TIER[it.tier]||3}</div>
+     ${S.notes[it.id]?`<div class="card" style="margin:16px 0 0;text-align:left;font-size:14px;white-space:pre-wrap">${h(S.notes[it.id])}</div>`:''}</div>
+   <p class="sub" style="text-align:center;margin:0 0 10px">Recall it from memory, then rate how it went.</p>
+   <div class="rate" style="margin-top:auto">${['hard','okay','easy'].map(r=>`<button class="${r}" data-act="sessRate" data-r="${r}">${r[0].toUpperCase()+r.slice(1)}<small>${previewInterval(key,r)}</small></button>`).join('')}</div>
+   <div class="row" style="justify-content:center;margin-top:12px"><button class="btn sm" data-act="sessPostpone">Postpone a day</button></div></div>`;
+}
+function endSession(){ session=null; const el=$('#session'); if(el) el.remove(); render(); }
+function sessAdvance(){ session.i++; drawSession(); }
+
+/* ===== unit actions ===== */
+function startItem(id){
+  const it=ITEM_BY[id]; if(!it) return; const ex=examDate(),t=today(),load=loadByDay(),prev={},keys=[];
+  unitsOf(it).filter(u=>!(u.st&&u.st.firstPass)).forEach(u=>{ prev[u.key]=S.units[u.key]; S.units[u.key]=onFirstPass(S.units[u.key]||{item:id,sub:u.sub},t,'medium',ex,load); const nd=S.units[u.key].nextDue; if(nd) load[nd]=(load[nd]||0)+1; keys.push(u.key); });
+  if(!keys.length) return; save(); refreshUI(id);
+  toast('Marked as studied',()=>{ keys.forEach(k=>{ if(prev[k]) S.units[k]=prev[k]; else delete S.units[k]; }); save(); refreshUI(id); });
+}
+function logReview(key,rating){
+  const u=S.units[key],it=ITEM_BY[u.item],t=today();
+  const nu=onReview(u,it.tier,t,rating,examDate(),loadByDay());
+  S.logs.push({day:t,itemId:u.item,subsection:u.sub||'',rating,reviewNo:nu.reviewsDone,timestamp:Date.now(),due:u.nextDue});
+  S.units[key]=nu; save();
+}
+function postponeUnit(key){ const u=S.units[key]; if(!u) return;
+  const nd=fit(today(),addDays(today(),1),examDate(),loadByDay()); S.units[key]={...u,nextDue:nd||u.nextDue,deferrals:(u.deferrals||0)+1}; save(); }
+
+/* ===== item details, sections (manual checklists), edit, split ===== */
+const splitKey=k=>{const i=k.indexOf('|');return [k.slice(0,i),k.slice(i+1)];};
+function checklistHtml(it){ const t=today();
+  const rows=unitsOf(it).map(u=>{ const s=u.st,started=!!(s&&s.firstPass);
+    const st=!started?'':!s.nextDue?'<span class="pill done">Completed</span>':s.nextDue<=t?'<span class="pill due">Due</span>':(()=>{const n=diffDays(t,s.nextDue);return `<span class="pill">${n===1?'Tomorrow':'In '+rel(n)}</span>`;})();
+    return `<div class="chk-row"><label class="chk ${started?'done':''}"><input type="checkbox" data-act="subChk" data-k="${h(u.key)}" ${started?'checked':''}><span class="t">${u.sub?h(u.sub):'Whole topic'}</span></label>${st}${u.sub?`<button class="x" data-act="delSub" data-k="${h(u.key)}" aria-label="Remove section">×</button>`:''}</div>`; }).join('');
+  return rows+`<div class="addsec"><input type="text" data-for="${h(it.id)}" placeholder="Add a section" aria-label="Add a section" autocomplete="off"><button class="btn sm" data-act="addSub" data-id="${h(it.id)}">Add</button></div>`; }
+function openItem(id){
+  const it=ITEM_BY[id]; if(!it) return; const p=itemProgress(it);
+  sheet(`<h3>${h(it.name)}</h3><div class="row" style="margin:4px 0 10px"><span class="pill t${it.tier}">Tier ${it.tier}</span><span class="sub grow">${h(it.system)} · ${h(it.track)}</span><button class="btn sm" data-act="editItem" data-id="${h(id)}">Edit</button><button class="btn sm" data-act="splitAsk" data-id="${h(id)}">Split</button></div>
+   ${it.note?`<p style="margin:0 0 10px">${h(it.note)}</p>`:''}
+   <div class="bar"><i style="width:${p.total?p.completed/p.total*100:0}%;background:var(--moss)"></i><i style="width:${p.total?(p.started-p.completed)/p.total*100:0}%;background:var(--teal)"></i></div>
+   <div class="sub" style="margin:6px 0 4px">${p.completed} completed · ${p.started-p.completed} in progress · ${p.total-p.started} not started</div>
+   <label class="f">Sections · tick when studied</label>${checklistHtml(it)}
+   <label class="f" for="note">My notes</label><textarea id="note" data-note="${h(id)}" placeholder="Key points, mnemonics, guideline numbers…">${h(S.notes[id]||'')}</textarea>
+   <div class="row" style="margin-top:14px"><button class="btn grow" data-act="closeSheet">Close</button></div>`);
+  sheetItem=id; }
+function refreshUI(id){ const sc=$('.sheet'),st=sc?sc.scrollTop:0,reopen=sheetItem===id; render(); if(reopen){ openItem(id); const n=$('.sheet'); if(n) n.scrollTop=st; } }
+function focusAdd(id){ const els=[...document.querySelectorAll('.addsec input')].filter(x=>x.dataset.for===id); const el=els[els.length-1]; if(el) el.focus(); }
+function addSub(id,raw){
+  const it=ITEM_BY[id]; if(!it) return; const name=cl(raw); if(!name){toast('Type a section name');return;}
+  if(it.subsections.some(s=>s.toLowerCase()===name.toLowerCase())){toast('That section already exists');return;}
+  const list=(S.subs[id]||[]).slice();
+  if(!list.length){ const wk=uKey(id,''); if(S.units[wk]){ S.units[uKey(id,name)]={...S.units[wk],sub:name}; delete S.units[wk]; S.logs.forEach(l=>{if(l.itemId===id&&!l.subsection)l.subsection=name;}); toast('Existing progress moved to this section'); } }
+  list.push(name); S.subs[id]=list; buildItems(); save(); refreshUI(id); focusAdd(id);
+}
+function removeSub(key){ const [id,sub]=splitKey(key); const l=(S.subs[id]||[]).filter(s=>s!==sub); if(l.length) S.subs[id]=l; else delete S.subs[id]; delete S.units[key]; buildItems(); save(); refreshUI(id); }
+function studyUnit(key){ const [id,sub]=splitKey(key); S.units[key]=onFirstPass(S.units[key]||{item:id,sub},today(),'medium',examDate(),loadByDay()); save(); }
+
+function editItem(id){ const it=ITEM_BY[id]; if(!it) return;
+  sheet(`<h3>Edit topic</h3>
+   <label class="f" for="e-name">Name</label><input id="e-name" value="${h(it.name)}" autocomplete="off">
+   <label class="f">Tier</label><div class="chips" id="tiers">${[1,2,3,4].map(n=>`<button class="chip ${it.tier===n?'on':''}" data-tr="${n}">Tier ${n}</button>`).join('')}</div>
+   <div class="sub">Tier sets the number of reviews: T1 gets 5, T2 4, T3 3, T4 2. It applies from the next review.</div>
+   <label class="f" for="e-sys">System</label><select id="e-sys">${allSystems().map(n=>`<option value="${h(n)}" ${n===it.system?'selected':''}>${h(n)}</option>`).join('')}</select>
+   <label class="f" for="e-note">Description</label><input id="e-note" value="${h(it.note)}" autocomplete="off">
+   <div class="row" style="margin-top:16px"><button class="btn danger" data-act="delItemAsk" data-id="${h(id)}">Delete</button><button class="btn grow" data-act="cancelBack" data-id="${h(id)}">Cancel</button><button class="btn pri grow" data-act="saveEdit" data-id="${h(id)}">Save</button></div>`); }
+function saveEdit(id){
+  const name=cl(($('#e-name')||{}).value); if(!name){toast('Name cannot be empty');return;}
+  const tr=$('#tiers .on');
+  const nid=updateItem(id,{name,tier:tr?+tr.dataset.tr:undefined,system:($('#e-sys')||{}).value,note:(($('#e-note')||{}).value||'').trim()});
+  if(!nid) return; closeSheet(); render(); openItem(nid); toast('Saved'); }
+function migrateId(o,n){
+  Object.keys(S.units).forEach(k=>{ if(k.startsWith(o+'|')){ const u=S.units[k]; delete S.units[k]; S.units[n+k.slice(o.length)]={...u,item:n}; } });
+  S.logs.forEach(l=>{ if(l.itemId===o) l.itemId=n; });
+  if(S.notes[o]!==undefined){ S.notes[n]=S.notes[o]; delete S.notes[o]; }
+  if(S.subs[o]){ S.subs[n]=S.subs[o]; delete S.subs[o]; }
+  if(openTop.has(o)){ openTop.delete(o); openTop.add(n); }
+}
+function updateItem(id,ch){
+  const it=ITEM_BY[id]; if(!it) return null;
+  const list=S.master.systems.find(s=>s.name===it.system).tracks[it.track], idx=list.findIndex(x=>x.name===it.name), rec=list[idx];
+  const sys=ch.system||it.system, name=ch.name||it.name, nid=`${sys}::${it.track}::${name}`;
+  if(nid!==id&&ITEM_BY[nid]){ toast('A topic with that name already exists'); return null; }
+  rec.name=name; rec.tier=ch.tier||rec.tier; if(ch.note!==undefined) rec.note=ch.note;
+  if(sys!==it.system){ list.splice(idx,1); const dst=ensureSystem(sys); (dst.tracks[it.track]=dst.tracks[it.track]||[]).push(rec); }
+  if(nid!==id) migrateId(id,nid);
+  buildItems(); save(); return nid;
+}
+function deleteItem(id){
+  const it=ITEM_BY[id]; if(!it) return;
+  const list=S.master.systems.find(s=>s.name===it.system).tracks[it.track], i=list.findIndex(x=>x.name===it.name); if(i>=0) list.splice(i,1);
+  Object.keys(S.units).forEach(k=>{ if(k.startsWith(id+'|')) delete S.units[k]; });
+  delete S.notes[id]; delete S.subs[id]; openTop.delete(id); buildItems(); save();
+}
+function splitAsk(id){ const it=ITEM_BY[id]; if(!it) return;
+  sheet(`<h3>Split topic</h3><p class="sub">Make two topics out of this one. Both keep the tier and system.</p>
+   <label class="f" for="sp1">First topic</label><input id="sp1" value="${h(it.name)}" autocomplete="off">
+   <label class="f" for="sp2">Second topic</label><input id="sp2" placeholder="Name of the new topic" autocomplete="off">
+   ${it.subsections.length?`<label class="f">Sections that move to the second topic</label>${it.subsections.map(s=>`<label class="chk"><input type="checkbox" class="spsel" value="${h(s)}"><span class="t">${h(s)}</span></label>`).join('')}`:''}
+   <div class="sub" style="margin-top:10px">Each section keeps its progress. Notes stay with the first topic.</div>
+   <div class="row" style="margin-top:16px"><button class="btn grow" data-act="cancelBack" data-id="${h(id)}">Cancel</button><button class="btn pri grow" data-act="doSplit" data-id="${h(id)}">Split</button></div>`); }
+function doSplit(id){
+  const it=ITEM_BY[id]; if(!it) return;
+  const n1=cl(($('#sp1')||{}).value), n2=cl(($('#sp2')||{}).value);
+  if(!n1||!n2){toast('Give both topics a name');return;}
+  if(n1.toLowerCase()===n2.toLowerCase()){toast('The two names must differ');return;}
+  const id1=`${it.system}::${it.track}::${n1}`, id2=`${it.system}::${it.track}::${n2}`;
+  if((id1!==id&&ITEM_BY[id1])||ITEM_BY[id2]){toast('A topic with that name already exists');return;}
+  const move=[...document.querySelectorAll('.spsel:checked')].map(x=>x.value);
+  const list=S.master.systems.find(s=>s.name===it.system).tracks[it.track], idx=list.findIndex(x=>x.name===it.name), rec=list[idx];
+  list.splice(idx+1,0,{name:n2,tier:rec.tier,note:''});
+  move.forEach(sub=>{ const k=uKey(id,sub); if(S.units[k]){ S.units[uKey(id2,sub)]={...S.units[k],item:id2}; delete S.units[k]; } S.logs.forEach(l=>{ if(l.itemId===id&&l.subsection===sub) l.itemId=id2; }); });
+  if(move.length){ S.subs[id2]=move; const keep=it.subsections.filter(s=>!move.includes(s)); if(keep.length) S.subs[id]=keep; else delete S.subs[id]; }
+  rec.name=n1; if(id1!==id) migrateId(id,id1);
+  buildItems(); save(); closeSheet(); render(); openItem(id1); toast('Topic split in two');
+}
+function migrateSubs(){ if(!S.master) return;
+  S.master.systems.forEach(sys=>Object.entries(sys.tracks||{}).forEach(([tr,list])=>list.forEach(it=>{
+    if(it.subsections&&it.subsections.length){ const id=`${sys.name}::${tr}::${it.name}`, used=it.subsections.filter(s=>S.units[uKey(id,s)]); if(used.length) S.subs[id]=[...new Set([...(S.subs[id]||[]),...used])]; }
+    delete it.subsections; }))); }
+
+/* ===== PLAN ===== */
+function projectPlan(){
+  const t=today(),ex=examDate(),L=todayLists(),max=+S.settings.maxNew||5;
+  const fresh=visibleItems().filter(it=>itemProgress(it).started===0).sort((a,b)=>a.tier-b.tier||a.order-b.order);
+  const pool=fresh.filter(it=>!L.newItems.some(n=>n.id===it.id));
+  const n=ex?Math.min(60,Math.max(1,diffDays(t,ex))):14;
+  const units=Object.values(S.units).filter(u=>u.nextDue&&ITEM_BY[u.item]&&(S.settings.track==='all'||ITEM_BY[u.item].track===S.settings.track));
+  const out=[];
+  for(let i=0;i<n;i++){
+    const d=addDays(t,i), study=i===0?L.newItems:pool.splice(0,dailyNewTopicQuota(pool.length,d,ex,max)), g={};
+    units.forEach(u=>{ if(i===0?u.nextDue<=d:u.nextDue===d){ const it=ITEM_BY[u.item], o=g[it.id]=g[it.id]||{it,subs:[],n:(u.reviewsDone||0)+1}; if(u.sub) o.subs.push(u.sub); } });
+    out.push({d,study,rev:Object.values(g).sort((a,b)=>a.it.tier-b.it.tier||a.it.name.localeCompare(b.it.name))});
+  }
+  return out;
+}
+const prow=(it,sub)=>`<div class="prow" data-act="openItem" data-id="${h(it.id)}"><div class="main"><div class="t">${h(it.name)}</div><div class="sub">${sub}</div></div><span class="pill t${it.tier}">T${it.tier}</span></div>`;
+function vProjected(){
+  const t=today(),days=projectPlan(),ex=examDate(),shown=days.slice(0,planN);
+  return `<div class="sub" style="margin-bottom:12px">${ex?`${diffDays(t,ex)} days to your next exam · `:''}Built from your topic list, tiers and review dates.</div>
+  ${shown.map((x,i)=>{ const n=x.study.length+x.rev.length;
+   return `<div class="card sched-day ${i===0?'today':''}"><div class="row"><div class="grow"><b style="font:700 17px var(--font-d)">${prettyDay(x.d)}</b>${i===0?' <span class="pill t3">Today</span>':''}</div><span class="pill">${n} item${n===1?'':'s'}</span></div>
+   ${x.study.length?`<div class="plabel">Study</div>${x.study.map(it=>prow(it,h(it.system)+(it.subsections.length?` · ${it.subsections.length} sections`:''))).join('')}`:''}
+   ${x.rev.length?`<div class="plabel">Review</div>${x.rev.map(r=>prow(r.it,`${r.subs.length?h(r.subs.join(', '))+' · ':''}${h(r.it.system)} · review ${r.n} of ${REVIEWS_BY_TIER[r.it.tier]||3}`)).join('')}`:''}
+   ${n?'':'<div class="sub" style="margin-top:8px">Nothing scheduled</div>'}</div>`; }).join('')}
+  ${days.length>planN?`<button class="btn" data-act="morePlan" style="width:100%;margin-top:4px">Show more days</button>`:''}
+  <div class="sub" style="margin-top:12px">Reviews of topics you have not studied yet appear here once you tick them as studied.</div>`;
+}
+function vImported(){
+  const P=S.plan;
+  if(!P||!P.days||!P.days.length) return `<div class="card empty" style="margin-top:6px"><b style="color:var(--ink);font:700 18px var(--font-d)">No imported plan</b><p>Import a plan file (days, blocks, subtopics) in Settings.</p><div class="row"><button class="btn pri grow" data-act="goImport">Import plan</button><button class="btn grow" data-act="loadSamplePlan">Use sample</button></div></div>`;
+  const t=today(),days=P.days.slice().sort((a,b)=>(a.date||'').localeCompare(b.date||'')),past=days.filter(d=>d.date&&d.date<t),vis=showPast?days:days.filter(d=>!d.date||d.date>=t);
+  const exams=(P.examParts||[]).map(e=>`<div class="card"><div class="row"><b class="grow">${h(e.name)}</b><span class="pill">${h(e.date)}</span></div><div class="sub">${h(e.description)}</div>${e.drill?`<div class="sub">Drill: ${h(e.drill)}</div>`:''}</div>`).join('');
+  return `<div class="sub">${days.length} days${past.length&&!showPast?` · ${past.length} earlier days hidden`:''}</div>
+  ${past.length?`<div style="margin:10px 0 0"><button class="btn sm" data-act="togglePast">${showPast?'Hide earlier days':'Show earlier days'}</button></div>`:''}
+  ${exams?`<details style="margin-top:8px"><summary>Exam parts</summary>${exams}</details>`:''}
+  <div style="margin-top:12px">${vis.map(d=>{let tot=0,dn=0;(d.blocks||[]).forEach((b,bi)=>(b.subtopics||[]).forEach((s,si)=>{tot++;if(S.planDone[`${d.id}|${bi}|${si}`])dn++;}));
+   return `<div class="card sched-day ${d.date===t?'today':''}"><div class="row"><div class="grow"><b style="font:700 17px var(--font-d)">${d.date?prettyDay(d.date):h(d.weekday||'')}</b>${d.date===t?' <span class="pill t3">Today</span>':''}<div class="sub">${h([d.phase,d.title].filter(Boolean).join(' · '))}</div></div>${tot?`<span class="pill ${dn===tot?'done':''}">${dn}/${tot}</span>`:''}</div>
+   ${(d.blocks||[]).map((b,bi)=>`<div style="margin-top:12px;padding-top:10px;border-top:1px solid var(--line)"><b>${h(b.title||'')}</b>${b.category?` <span class="pill">${h(b.category)}</span>`:''}${b.text?`<div class="sub" style="margin-top:4px">${h(b.text)}</div>`:''}
+   ${(b.subtopics||[]).map((s,si)=>{const k=`${d.id}|${bi}|${si}`,dn=!!S.planDone[k];return `<label class="chk ${dn?'done':''}"><input type="checkbox" data-act="planChk" data-k="${h(k)}" ${dn?'checked':''}><span class="t">${h(s.title)}${s.detail?`<div class="sub">${h(s.detail)}</div>`:''}</span></label>`;}).join('')}</div>`).join('')}</div>`;}).join('')}</div>`;
+}
+function vSchedule(){
+  if(!S.master) return `<h1>Plan</h1>`+empty().replace(/^.*?<\/div>/,'');
+  return `<h1>Plan</h1><div class="chips" style="margin-top:8px"><button class="chip ${planView==='sched'?'on':''}" data-act="pv" data-v="sched">Schedule</button><button class="chip ${planView==='imp'?'on':''}" data-act="pv" data-v="imp">Imported plan</button></div>`+(planView==='imp'?vImported():vProjected());
+}
+
+/* ===== add topics, reorder, native reminders ===== */
+const IM_SYSTEMS=['Cardiology','Respiratory','Gastroenterology and hepatology','Nephrology','Endocrinology','Hematology and oncology','Infectious disease','Rheumatology','Neurology','Emergency and critical care'];
+const allSystems=()=>[...IM_SYSTEMS,...(S.master?S.master.systems.map(s=>s.name):[]).filter(n=>!IM_SYSTEMS.includes(n))];
+function ensureSystem(name){
+  if(!S.master) S.master={version:1,systems:[]};
+  let so=S.master.systems.find(s=>s.name===name);
+  if(!so){ so={name,tracks:{}}; const ci=n=>{const i=IM_SYSTEMS.indexOf(n);return i<0?999:i;};
+    let at=S.master.systems.findIndex(s=>ci(s.name)>ci(name)); if(at<0) at=S.master.systems.length; S.master.systems.splice(at,0,so); }
+  return so;
+}
+function addTopicSheet(sys){
+  const systems=allSystems(), tracks=[...new Set(ITEMS.map(i=>i.track))], pick=systems.includes(sys)?sys:systems[0];
+  sheet(`<h3>Add topics</h3>
+   <label class="f" for="a-sys">System</label><select id="a-sys">${systems.map(n=>`<option value="${h(n)}" ${n===pick?'selected':''}>${h(n)}</option>`).join('')}<option value="__new">Other system…</option></select>
+   <input id="a-new" placeholder="New system name" hidden style="margin-top:8px" autocomplete="off">
+   ${tracks.length>1?`<label class="f" for="a-track">Track</label><select id="a-track">${tracks.map(t=>`<option value="${h(t)}">${h(t)}</option>`).join('')}</select>`:''}
+   <label class="f">Tier</label><div class="chips" id="tiers">${[1,2,3,4].map(n=>`<button class="chip ${n===3?'on':''}" data-tr="${n}">Tier ${n}</button>`).join('')}</div>
+   <label class="f" for="a-names">Topic names, one per line</label><textarea id="a-names" placeholder="Heart failure&#10;Atrial fibrillation"></textarea>
+   <div class="row" style="margin-top:16px"><button class="btn grow" data-act="closeSheet">Cancel</button><button class="btn pri grow" data-act="doAddTopic">Add</button></div>`);
+}
+function doAddTopic(){
+  let sys=($('#a-sys')||{}).value; if(sys==='__new') sys=cl(($('#a-new')||{}).value); if(!sys){toast('Name the system');return;}
+  const tracks=[...new Set(ITEMS.map(i=>i.track))], tEl=$('#a-track'), track=tEl?tEl.value:(tracks[0]||'Core');
+  const names=String(($('#a-names')||{}).value||'').split('\n').map(cl).filter(Boolean); if(!names.length){toast('Type at least one topic');return;}
+  const tr=$('#tiers .on'), tier=tr?+tr.dataset.tr:3;
+  const so=ensureSystem(sys), list=so.tracks[track]=so.tracks[track]||[]; let added=0,skipped=0;
+  names.forEach(n=>{ if(list.some(x=>x.name===n)) skipped++; else{ list.push({name:n,tier,note:''}); added++; } });
+  buildItems(); save(); openSys.add(sys); closeSheet(); tab='topics'; render(); window.scrollTo(0,0);
+  toast(`Added ${added} topic${added===1?'':'s'}${skipped?`, ${skipped} already existed`:''}`);
+}
+function moveItem(id,dir){
+  const it=ITEM_BY[id]; if(!it) return;
+  const list=S.master.systems.find(s=>s.name===it.system).tracks[it.track], i=list.findIndex(x=>x.name===it.name), j=i+dir;
+  if(i<0||j<0||j>=list.length){ toast(dir<0?'Already first':'Already last'); return; }
+  [list[i],list[j]]=[list[j],list[i]]; buildItems(); save(); render();
+}
+/* Android bridge: reminder schedule and a 14-day forecast of due reviews */
+function applyReminder(){ if(!(A&&A.setReminder)) return; const [hh,mm]=String(S.settings.remindTime||'08:00').split(':').map(Number); try{A.setReminder(!!S.settings.remind,hh||0,mm||0);}catch(e){} }
+function pushNative(){ if(!(A&&A.setForecast)||!S.master) return;
+  try{ const t=today(),due=[]; visibleItems().forEach(it=>unitsOf(it).forEach(u=>{ if(u.st&&u.st.nextDue) due.push(u.st.nextDue); }));
+    A.setForecast(JSON.stringify({start:t,c:[...Array(14)].map((_,i)=>{const d=addDays(t,i);return due.filter(x=>x<=d).length;})})); }catch(e){} }
+
+/* ===== TOPICS ===== */
+function vTopics(){
+  if(!S.master) return `<h1>Topics</h1>`+empty().replace(/^.*?<\/div>/,'');
+  const tracks=[...new Set(ITEMS.map(i=>i.track))],q=topicQuery.trim().toLowerCase();
+  const filt=visibleItems().filter(it=>{ if(q&&!(it.name.toLowerCase().includes(q)||it.system.toLowerCase().includes(q)||it.subsections.some(s=>s.toLowerCase().includes(q)))) return false;
+    const p=itemProgress(it); if(topicFilter==='new') return p.started===0; if(topicFilter==='active') return p.started>0&&p.completed<p.total; if(topicFilter==='due') return p.due>0; if(topicFilter==='done') return p.total>0&&p.completed===p.total; return true; });
+  const bySys={}; filt.forEach(it=>(bySys[it.system]=bySys[it.system]||[]).push(it));
+  const all=visibleItems(),dn=all.filter(i=>itemStatus(i)==='done').length,canR=topicFilter==='all'&&!q,rm=reorder&&canR;
+  return `<h1>Topics</h1><div class="sub num">${dn} of ${all.length} completed</div>
+  <div class="row" style="margin:12px 0 0"><button class="btn sm pri" data-act="addTopic">+ Topic</button>${canR?`<button class="btn sm ${rm?'pri':''}" data-act="reorder">${rm?'Done reordering':'Reorder'}</button>`:''}</div>${rm?'<div class="sub" style="margin-top:8px">Move topics up or down. Within a tier, the topic higher up is studied first.</div>':''}
+  <input id="tq" type="search" placeholder="Search topics or sections" value="${h(topicQuery)}" style="margin:12px 0 10px" aria-label="Search topics">
+  <div class="chips">${[['all','All'],['new','New'],['active','In progress'],['due','Due'],['done','Done']].map(([k,l])=>`<button class="chip ${topicFilter===k?'on':''}" data-act="tf" data-v="${k}">${l}</button>`).join('')}</div>
+  ${tracks.length>1?`<div class="chips"><button class="chip ${S.settings.track==='all'?'on':''}" data-act="track" data-v="all">All tracks</button>${tracks.map(t=>`<button class="chip ${S.settings.track===t?'on':''}" data-act="track" data-v="${h(t)}">${h(t)}</button>`).join('')}</div>`:''}
+  ${Object.keys(bySys).length?Object.entries(bySys).map(([sys,list])=>{const open=openSys.has(sys)||q||topicFilter!=='all',d=list.filter(i=>itemStatus(i)==='done').length;
+    return `<div class="list"><div class="li" data-act="sys" data-v="${h(sys)}" style="background:var(--sunk)"><div class="main t">${h(sys)}</div><button class="mv" data-act="addTopic" data-sys="${h(sys)}" aria-label="Add topic to ${h(sys)}">+</button><span class="sub num">${d}/${list.length}</span><span class="sub">${open?'▾':'▸'}</span></div>
+    ${open?list.map(it=>{const p=itemProgress(it),ex=openTop.has(it.id),n=it.subsections.length,isDone=itemStatus(it)==='done';
+      return `<div class="li ${isDone?'dim':''}" data-act="openItem" data-id="${h(it.id)}"><div class="main"><div class="${isDone?'strike':''}">${h(it.name)}${S.notes[it.id]?' <span class="sub">· note</span>':''}</div><div class="bar" style="margin-top:7px"><i style="width:${p.total?p.completed/p.total*100:0}%;background:var(--moss)"></i><i style="width:${p.total?(p.started-p.completed)/p.total*100:0}%;background:var(--teal)"></i></div>${rm?'':`<button class="tog" data-act="tog" data-id="${h(it.id)}" aria-expanded="${ex}">${ex?'▾':'▸'} ${n?`Sections ${p.started}/${p.total}`:'Sections'}</button>`}</div>${p.due?`<span class="pill due">${p.due} due</span>`:''}<span class="pill t${it.tier}">T${it.tier}</span>${rm?`<button class="mv" data-act="mvUp" data-id="${h(it.id)}" aria-label="Move up">▲</button><button class="mv" data-act="mvDn" data-id="${h(it.id)}" aria-label="Move down">▼</button>`:''}</div>${ex&&!rm?`<div class="secs">${checklistHtml(it)}</div>`:''}`;}).join(''):''}</div>`;}).join(''):`<div class="card empty">No topics match.</div>`}`;
+}
+
+/* ===== PROGRESS ===== */
+function streak(){ const act=new Set([...S.logs.map(l=>l.day),...Object.values(S.units).map(u=>u.firstPass).filter(Boolean)]); let d=today(),n=0; if(!act.has(d)) d=addDays(d,-1); while(act.has(d)){n++;d=addDays(d,-1);} return {n,act}; }
+function activityByDay(){ const m={}; S.logs.forEach(l=>m[l.day]=(m[l.day]||0)+1); Object.values(S.units).forEach(u=>{if(u.firstPass)m[u.firstPass]=(m[u.firstPass]||0)+1;}); return m; }
+function weeklyStats(ws){ const set=new Set([...Array(7)].map((_,i)=>addDays(ws,i))),logs=S.logs.filter(l=>set.has(l.day));
+  const days=new Set([...logs.map(l=>l.day),...Object.values(S.units).filter(u=>set.has(u.firstPass)).map(u=>u.firstPass)]).size;
+  const started=Object.values(S.units).filter(u=>set.has(u.firstPass)).length;
+  return {days,reviews:logs.length,started,onTime:logs.length?Math.round(100*logs.filter(l=>!l.due||l.day<=l.due).length/logs.length):null}; }
+function vProgress(){
+  if(!S.master) return `<h1>Progress</h1><div class="card empty" style="margin-top:16px">Add a topic list to see progress.</div>`;
+  const t=today(),all=visibleItems(); let tu=0,cu=0,su=0; all.forEach(it=>{const p=itemProgress(it);tu+=p.total;cu+=p.completed;su+=p.started;});
+  const st=streak(),act=activityByDay(),ws=weekStartOf(t),wk=weeklyStats(ws),wr=S.weekly[ws]||{};
+  const fc=[...Array(14)].map((_,i)=>{const d=addDays(t,i);let n=0;for(const u of Object.values(S.units)) if(u.nextDue&&(i===0?u.nextDue<=d:u.nextDue===d)) n++;return {d,n};}),mx=Math.max(1,...fc.map(x=>x.n));
+  const start=addDays(weekStartOf(t),-28),cells=[...Array(35)].map((_,i)=>{const d=addDays(start,i),n=act[d]||0;return {d,cls:d>t?'':n>=6?'l3':n>=3?'l2':n>=1?'l1':'',now:d===t};});
+  const sys={};all.forEach(it=>{const p=itemProgress(it),o=sys[it.system]=sys[it.system]||{t:0,c:0,s:0};o.t+=p.total;o.c+=p.completed;o.s+=p.started;});
+  const ex=examDate();
+  return `<h1>Progress</h1><div class="sub">${ex?`${diffDays(t,ex)} days to your next exam`:'No upcoming exam date set'}</div>
+  <div class="card row" style="margin-top:14px;gap:16px">${ring(tu?su/tu:0,'var(--teal)','var(--sunk)')}<div class="grow"><div style="font:700 30px/1 var(--font-d)" class="num">${tu?Math.round(su/tu*100):0}%</div><div class="sub">of sections started</div><div class="sub num" style="margin-top:4px">${cu} completed · ${su} started · ${tu} total</div></div></div>
+  <div class="row" style="gap:10px"><div class="card grow" style="margin:0"><div style="font:700 26px/1 var(--font-d)" class="num">${st.n}</div><div class="sub">day streak</div></div>
+   <div class="card grow" style="margin:0"><div style="font:700 26px/1 var(--font-d)" class="num">${wk.onTime==null?'–':wk.onTime+'%'}</div><div class="sub">reviews on time this week</div></div></div>
+  <h2>Reviews coming up <small>next 14 days</small></h2><div class="card"><div class="fc">${fc.map((x,i)=>`<div><b class="${x.n?'':'z'}" style="height:${x.n?Math.max(6,x.n/mx*100):0}%"></b><span class="num">${i===0?'now':parseKey(x.d).getDate()}</span></div>`).join('')}</div><div class="sub" style="margin-top:8px">The first bar includes anything overdue. Tallest day: <b class="num">${mx>1||fc.some(x=>x.n)?mx:0}</b> reviews.</div></div>
+  <h2>Activity <small>last 5 weeks</small></h2><div class="card"><div class="heat">${cells.map(c=>`<i class="${c.cls} ${c.now?'now':''}" title="${prettyDay(c.d)}: ${act[c.d]||0}"></i>`).join('')}</div><div class="sub" style="margin-top:8px">Each square is a day, Monday first. Darker means more reviews and new topics.</div></div>
+  <h2>By system</h2><div class="list">${Object.entries(sys).map(([n,o])=>`<div class="li"><div class="main"><div class="row"><span class="t grow">${h(n)}</span><span class="sub num">${o.c}/${o.t}</span></div><div class="bar" style="margin-top:7px"><i style="width:${o.t?o.c/o.t*100:0}%;background:var(--moss)"></i><i style="width:${o.t?(o.s-o.c)/o.t*100:0}%;background:var(--teal)"></i></div></div></div>`).join('')}</div>
+  <h2>Weekly review <small>week of ${prettyDay(ws)}</small></h2><div class="card">
+   <div class="sub num">${wk.days} of 7 study days · ${wk.reviews} reviews · ${wk.started} sections started</div>
+   ${[['worked','What worked'],['obstacles','What got in the way'],['nextFocus','Focus for next week']].map(([k,l])=>`<label class="f" for="wk-${k}">${l}</label><textarea id="wk-${k}" data-wk="${k}" style="min-height:64px">${h(wr[k]||'')}</textarea>`).join('')}</div>`;
+}
+
+/* ===== SETTINGS ===== */
+function vSettings(){ const s=S.settings;
+  return `<h1>Settings</h1>
+  <h2>Exam dates</h2><div class="card">
+   <label class="f" for="s-spot" style="margin-top:0">Spot exam</label><input id="s-spot" type="date" data-set="spot" value="${h(s.spot)}">
+   <label class="f" for="s-prac">Practical exam</label><input id="s-prac" type="date" data-set="practical" value="${h(s.practical)}">
+   <label class="f" for="s-start">Plan start</label><input id="s-start" type="date" data-set="planStart" value="${h(s.planStart)}">
+   <div class="sub" style="margin-top:10px">Reviews are fitted to finish ${EXAM_BUFFER} days before the nearest upcoming exam.</div></div>
+  <h2>Pace</h2><div class="card"><label class="f" for="s-max" style="margin-top:0">Most new topics per day</label><input id="s-max" type="number" min="1" max="20" inputmode="numeric" data-set="maxNew" value="${h(s.maxNew)}"></div>
+  <h2>Reminder</h2><div class="card"><label class="chk" style="padding-top:0"><input type="checkbox" data-rem="on" ${s.remind?'checked':''}><span class="t">Daily review reminder</span></label>
+   <label class="f" for="s-rt">Time</label><input id="s-rt" type="time" data-rem="time" value="${h(s.remindTime||'08:00')}">
+   <div class="sub" style="margin-top:10px">A quiet notification with no sound, shown only on days when reviews are due.${A&&A.setReminder?'':' It works in the Android app only.'}</div></div>
+  <h2>Appearance</h2><div class="chips">${['system','light','dark'].map(t=>`<button class="chip ${s.theme===t?'on':''}" data-act="theme" data-v="${t}">${t[0].toUpperCase()+t.slice(1)}</button>`).join('')}</div>
+  <h2 id="data">Data</h2><div class="card">
+   <div class="sub">Import a topic list, a study plan, or a full backup (JSON). Sections are added by hand inside each topic.</div>
+   <label class="f" for="impText">Paste JSON</label><textarea id="impText" style="font:12px ui-monospace,monospace" placeholder='{"systems":[{"name":"Cardiology","tracks":{"Core":[{"name":"Heart failure","tier":1}]}}]}'></textarea>
+   <div class="row" style="margin-top:10px"><button class="btn pri grow" data-act="importPaste">Import pasted text</button><button class="btn grow" data-act="importFile">Choose file</button></div>
+   <input type="file" id="impFile" accept=".json,.txt,application/json,text/plain" hidden>
+   <div class="row" style="margin-top:10px"><button class="btn grow" data-act="exportAll">Share backup</button><button class="btn grow" data-act="copyAll">Copy backup</button></div>
+   <div class="row" style="margin-top:10px"><button class="btn grow" data-act="loadSample">Use sample topics</button><button class="btn grow danger" data-act="resetAsk2">Erase everything</button></div></div>
+  <div class="sub" style="text-align:center;margin:18px 0 0">Study Plan 2.0</div>`; }
+
+/* ===== import / export ===== */
+function normalizeMaster(j){ if(!j||!Array.isArray(j.systems)) return null;
+  return {version:j.version||1,systems:j.systems.filter(s=>s&&s.name).map(s=>({name:cl(s.name),tracks:Object.fromEntries(Object.entries(s.tracks||{}).map(([k,v])=>[cl(k),(v||[]).filter(i=>i&&i.name).map(i=>({name:cl(i.name),tier:+i.tier||3,note:i.note||''}))]))}))}; }
+function importAny(text){ let j; try{j=JSON.parse(text);}catch(e){toast('That is not valid JSON');return false;} const did=[];
+  if(j&&j.app==='studyplan-backup'&&j.state){ S=Object.assign(DEFAULTS(),j.state); S.settings=Object.assign(DEFAULTS().settings,S.settings||{}); S.notes=S.notes||{}; S.subs=S.subs||{}; did.push('backup'); }
+  else{ const m=normalizeMaster(j.master||j); if(m){S.master=m;did.push(m.systems.length+' systems');}
+    const ps=j.plan||j.studyPlan||(Array.isArray(j)?{days:j}:j); if(ps&&Array.isArray(ps.days)){S.plan={days:ps.days.map((d,i)=>({...d,id:d.id||('d'+i)})),examParts:ps.examParts||[],examOrder:ps.examOrder||[]};did.push(ps.days.length+' plan days');} }
+  if(!did.length){toast('Nothing recognised in that file');return false;}
+  migrateSubs();buildItems();save();applyTheme();render();applyReminder();toast('Imported '+did.join(', '));return true; }
+const backupText=()=>JSON.stringify({app:'studyplan-backup',version:2,exported:new Date().toISOString(),state:S},null,1);
+function shareText(title,text){ if(A) A.share(title,text); else copyText(text); }
+function copyText(t){ if(A){A.copy(t);toast('Copied');return;} (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(()=>toast('Copied')).catch(()=>{const ta=$('#impText'); if(ta){ta.value=t;ta.select();toast('Select and copy the text in the box');}}); }
+const SAMPLE={version:1,systems:[
+ {name:'Cardiology',tracks:{Core:[{name:'Heart failure',tier:1,note:'HFrEF vs HFpEF, GDMT, decompensation'},{name:'Acute coronary syndromes',tier:1},{name:'Atrial fibrillation',tier:2},{name:'Valvular heart disease',tier:2},{name:'Pericardial disease',tier:3}]}},
+ {name:'Endocrinology',tracks:{Core:[{name:'DKA and HHS',tier:1},{name:'Type 2 diabetes management',tier:1},{name:'Thyroid disorders',tier:2},{name:'Adrenal disorders',tier:3}]}},
+ {name:'Nephrology',tracks:{Core:[{name:'Acute kidney injury',tier:1},{name:'Electrolyte disorders',tier:1},{name:'Chronic kidney disease',tier:2},{name:'Glomerular disease',tier:3}]}},
+ {name:'Infectious disease',tracks:{Core:[{name:'Sepsis',tier:1},{name:'Tuberculosis',tier:1},{name:'HIV and opportunistic infections',tier:1},{name:'Malaria',tier:2}]}}]};
+function loadSample(){S.master=normalizeMaster(SAMPLE);buildItems();save();render();toast('Sample topics loaded. Replace them with your own list.');}
+function loadSamplePlan(){const t=today();S.plan={days:[0,1,2].map(i=>({id:'s'+i,date:addDays(t,i),phase:'Sample',title:['Cardiology','Endocrinology','Nephrology'][i],blocks:[{category:'Study',title:'Core reading',text:'',subtopics:[{title:'Topic overview'},{title:'Practice questions',detail:'20 MCQs'}]}]})),examParts:[]};save();render();}
+
+/* ===== events ===== */
+document.addEventListener('click',e=>{
+  const nb=e.target.closest('[data-tab]'); if(nb){tab=nb.dataset.tab;render();window.scrollTo(0,0);return;}
+  const am=e.target.closest('[data-amt]'); if(am){document.querySelectorAll('#amt .chip').forEach(c=>c.classList.toggle('on',c===am));return;}
+  const tr=e.target.closest('[data-tr]'); if(tr){document.querySelectorAll('#tiers .chip').forEach(c=>c.classList.toggle('on',c===tr));return;}
+  const a=e.target.closest('[data-act]'); if(!a||a.tagName==='INPUT') return; const d=a.dataset;
+  switch(d.act){
+    case 'startSession': startSession(); break;
+    case 'sessRate': { const key=session.queue[session.i]; logReview(key,d.r); session.counts[d.r]++; sessAdvance(); break; }
+    case 'sessPostpone': { postponeUnit(session.queue[session.i]); session.skipped++; sessAdvance(); break; }
+    case 'endSession': endSession(); break;
+    case 'startItem': e.stopPropagation(); startItem(d.id); break; case 'openItem': openItem(d.id); break;
+    case 'closeSheet': closeSheet(); break;
+    case 'resetUnit': { const id=splitKey(d.k)[0]; delete S.units[d.k]; save(); closeSheet(); render(); if(d.back) openItem(d.back); break; }
+    case 'cancelBack': closeSheet(); if(d.id) openItem(d.id); break;
+    case 'tog': openTop.has(d.id)?openTop.delete(d.id):openTop.add(d.id); render(); break;
+    case 'addSub': addSub(d.id,(a.previousElementSibling||{}).value); break;
+    case 'delSub': { const id=splitKey(d.k)[0], s0=S.units[d.k]; if(s0&&s0.firstPass) confirmSheet('Remove this section?','Its review history and next due date will be removed.','delSubDo',`data-k="${h(d.k)}"`,sheetItem===id?id:''); else removeSub(d.k); break; }
+    case 'delSubDo': { const b=d.back; closeSheet(); removeSub(d.k); if(b) openItem(b); break; }
+    case 'editItem': editItem(d.id); break; case 'saveEdit': saveEdit(d.id); break;
+    case 'splitAsk': splitAsk(d.id); break; case 'doSplit': doSplit(d.id); break;
+    case 'delItemAsk': confirmSheet('Delete this topic?','The topic, its sections, notes and progress will be removed.','delItemDo',`data-id="${h(d.id)}"`,d.id); break;
+    case 'delItemDo': deleteItem(d.id); closeSheet(); render(); toast('Topic deleted'); break;
+    case 'addTopic': addTopicSheet(d.sys||''); break; case 'doAddTopic': doAddTopic(); break;
+    case 'reorder': reorder=!reorder; render(); break; case 'mvUp': moveItem(d.id,-1); break; case 'mvDn': moveItem(d.id,1); break;
+    case 'pv': planView=d.v; render(); break; case 'morePlan': planN+=7; render(); break;
+    case 'tf': topicFilter=d.v; render(); break; case 'track': S.settings.track=d.v; save(); render(); break;
+    case 'sys': openSys.has(d.v)?openSys.delete(d.v):openSys.add(d.v); render(); break;
+    case 'togglePast': showPast=!showPast; render(); break;
+    case 'theme': S.settings.theme=d.v; save(); applyTheme(); render(); break;
+    case 'goImport': tab='settings'; render(); setTimeout(()=>{const x=$('#data'); x&&x.scrollIntoView();},30); break;
+    case 'loadSample': loadSample(); break; case 'loadSamplePlan': loadSamplePlan(); break;
+    case 'importPaste': importAny(($('#impText')||{}).value||''); break; case 'importFile': $('#impFile').click(); break;
+    case 'exportAll': shareText('Study Plan backup',backupText()); break; case 'copyAll': copyText(backupText()); break;
+    case 'resetAsk2': confirmSheet('Erase everything?','All progress, notes, topics and the plan on this device will be deleted. Share a backup first if you may want them back.','resetAll'); break;
+    case 'resetAll': try{localStorage.removeItem(KEY);}catch(x){} S=DEFAULTS(); buildItems(); closeSheet(); applyTheme(); render(); toast('Everything erased'); break;
+  }
+});
+document.addEventListener('change',e=>{ const t=e.target;
+  if(t.id==='impFile'&&t.files[0]){const r=new FileReader();r.onload=()=>importAny(String(r.result));r.readAsText(t.files[0]);t.value='';return;}
+  if(t.id==='a-sys'){ const n=$('#a-new'); if(n){ n.hidden=t.value!=='__new'; if(!n.hidden) n.focus(); } return; }
+  if(t.dataset.rem){ if(t.dataset.rem==='on') S.settings.remind=t.checked; else S.settings.remindTime=t.value||'08:00'; save(); applyReminder(); return; }
+  if(t.dataset.act==='subChk'){ const k=t.dataset.k,id=splitKey(k)[0];
+    if(t.checked){ studyUnit(k); refreshUI(id); toast('Marked as studied'); }
+    else { t.checked=true; confirmSheet('Mark as not studied?','Its review history and next due date will be removed.','resetUnit',`data-k="${h(k)}"`,sheetItem===id?id:''); }
+    return; }
+  if(t.dataset.act==='planChk'){S.planDone[t.dataset.k]=t.checked;save();render();return;}
+  if(t.dataset.set){const k=t.dataset.set;S.settings[k]=k==='maxNew'?Math.min(20,Math.max(1,+t.value||5)):t.value;save();return;}
+  if(t.dataset.wk){const ws=weekStartOf(today());S.weekly[ws]=Object.assign(S.weekly[ws]||{},{[t.dataset.wk]:t.value});save();return;}
+});
+document.addEventListener('input',e=>{ const t=e.target;
+  if(t.id==='tq'){topicQuery=t.value;const pos=t.selectionStart;render();const n=$('#tq');n.focus();n.setSelectionRange(pos,pos);}
+  if(t.dataset.note){ if(t.value.trim()) S.notes[t.dataset.note]=t.value; else delete S.notes[t.dataset.note]; save(); }
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Enter'&&e.target.tagName==='INPUT'&&e.target.closest('.addsec')){ e.preventDefault(); const b=e.target.nextElementSibling; if(b) b.click(); } });
+window.__pause=flush; window.__resume=()=>{render();pushNative();};
+window.addEventListener('pagehide',flush);
+
+/* ===== boot ===== */
+migrateSubs(); buildItems(); applyTheme(); render(); applyReminder(); pushNative();
+</script>
+
+</body></html>
